@@ -1,0 +1,54 @@
+# Используем существующую сеть
+data "yandex_vpc_network" "test-network" {
+  network_id = "enpts5qco63penq87dqt"
+}
+
+# Используем существующую подсеть
+data "yandex_vpc_subnet" "test-subnet" {
+  subnet_id = "fl8jlvb6mjmos07l5l8p"
+}
+
+# Автоматически находим последний образ Ubuntu 22.04 LTS
+data "yandex_compute_image" "ubuntu" {
+  family = "ubuntu-2204-lts"
+}
+
+# Создаем ВМ (явно указываем зону ru-central1-d)
+resource "yandex_compute_instance" "vm1" {
+  name        = "terraform-vm"
+  platform_id = "standard-v2"
+  zone        = "ru-central1-d"  # Явно указываем зону подсети
+  
+  resources {
+    cores  = 2
+    memory = 2
+  }
+  
+  boot_disk {
+    initialize_params {
+      image_id = data.yandex_compute_image.ubuntu.id
+      size     = 20
+    }
+  }
+  
+  network_interface {
+    subnet_id = data.yandex_vpc_subnet.test-subnet.id
+    nat       = true
+  }
+  
+  metadata = {
+    user-data = "#cloud-config\nusers:\n  - name: romik\n    sudo: ALL=(ALL) NOPASSWD:ALL\n    shell: /bin/bash\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH3OUoP6JDqv3kSi8bgLJmgMV6TJcl0MZ7uYN8tTFriM eddsa-key-20260209"
+  }
+  
+  scheduling_policy {
+    preemptible = true
+  }
+}
+
+output "public_ip" {
+  value = yandex_compute_instance.vm1.network_interface[0].nat_ip_address
+}
+
+output "internal_ip" {
+  value = yandex_compute_instance.vm1.network_interface[0].ip_address
+}

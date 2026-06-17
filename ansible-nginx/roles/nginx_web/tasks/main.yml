@@ -1,0 +1,17 @@
+---
+- name: Установка Nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Копирование кастомной страницы
+  template:
+    src: index.html.j2
+    dest: /var/www/html/index.nginx-debian.html
+  notify: restart nginx
+
+- name: Запуск и автозагрузка Nginx
+  systemd:
+    name: nginx
+    state: started
+    enabled: yes

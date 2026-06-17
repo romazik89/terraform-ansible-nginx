@@ -1,0 +1,21 @@
+---
+- name: Смена имени хоста
+  hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Обновление /etc/hostname
+  copy:
+    content: "{{ inventory_hostname }}\n"
+    dest: /etc/hostname
+
+- name: Обновление /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1'
+    line: "127.0.1.1 {{ inventory_hostname }}"
+
+- name: Установка базовых пакетов
+  apt:
+    name: "{{ packages_to_install }}"
+    state: present
+    update_cache: yes

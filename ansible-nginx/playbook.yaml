@@ -1,0 +1,21 @@
+---
+- name: Базовая настройка всех серверов
+  hosts: all
+  roles:
+    - common
+  tags:
+    - base
+
+- name: Настройка отдающего Nginx
+  hosts: web_servers
+  roles:
+    - nginx_web
+  tags:
+    - nginx_web
+
+- name: Настройка проксирующего Nginx
+  hosts: proxy_server
+  roles:
+    - nginx_proxy
+  tags:
+    - nginx_proxy
